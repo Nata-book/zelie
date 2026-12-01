@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Зелье для героя</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  min-height: 100dvh;
+  color: #44335b;
+  background: #e9e2f2;
+  overflow-x: hidden;
+}
+
+button { font: inherit; cursor: pointer; }
+
+.screen {
+  min-height: 100dvh;
+  width: 100%;
+  background-image: url('images/background.png');
+  background-size: cover;
+  background-position: center;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.screen.active { display: flex; }
+
+/* СТАРТОВЫЙ ЭКРАН */
+
+.intro {
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.intro-card {
+  background: rgba(255,255,255,.93);
+  border: 3px solid #d4b9ed;
+  border-radius: 25px;
+  padding: clamp(12px, 2.5vh, 22px);
+  width: min(100%, 590px);
+  box-shadow: 0 8px 25px rgba(65,40,90,.15);
+}
+
+h1 {
+  color: #704a9a;
+  font-size: clamp(25px, 5vw, 38px);
+  margin-bottom: 7px;
+}
+
+.intro-wizard {
+  width: clamp(85px, 15vh, 125px);
+  height: clamp(85px, 15vh, 125px);
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 7px;
+}
+
+.intro-legend {
+  font-size: clamp(14px, 2.1vh, 17px);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.rules {
+  text-align: left;
+  background: #f3edfa;
+  border-radius: 15px;
+  padding: 10px 15px;
+  line-height: 1.45;
+  font-size: clamp(13px, 1.9vh, 15px);
+}
+
+.rules-title {
+  font-weight: bold;
+  color: #704a9a;
+  margin-bottom: 4px;
+}
+
+.rules p { margin: 2px 0; }
+
+.main-btn {
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg,#9164bd,#704a9a);
+  color: white;
+  font-weight: bold;
+  font-size: 19px;
+  padding: 13px 28px;
+  box-shadow: 0 5px 12px rgba(75,45,110,.25);
+}
+
+.main-btn:active { transform: scale(.97); }
+
+/* ИГРОВОЙ ЭКРАН */
+
+.game {
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 10px 12px 15px;
+  overflow-y: auto;
+}
+
+.game-header {
+  width: min(100%, 760px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,.9);
+  border-radius: 15px;
+  padding: 8px 14px;
+  font-weight: bold;
+  color: #704a9a;
+  flex-shrink: 0;
+}
+
+.progress { font-size: 14px; }
+
+.progress-bar {
+  height: 8px;
+  background: #e5d9f0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 5px;
+  width: 125px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: #8a66b1;
+  transition: width .3s;
+}
+
+.hero-card {
+  width: min(100%, 580px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(255,255,255,.94);
+  border: 3px solid #d6c0e9;
+  border-radius: 22px;
+  padding: 9px 12px;
+  min-height: 125px;
+  flex-shrink: 0;
+}
+
+.hero-picture {
+  width: 105px;
+  height: 110px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.hero-description {
+  font-size: clamp(16px, 3vw, 21px);
+  line-height: 1.4;
+  font-weight: bold;
+}
+
+.hero-description strong { color: #754b9d; }
+
+.instruction {
+  color: #654486;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* КОТЁЛ И ДОБРЫЙ ВОЛШЕБНИК */
+
+.cauldron-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: min(100%, 620px);
+  min-height: 155px;
+  padding: 8px;
+  flex-shrink: 0;
+}
+
+.wizard-behind {
+  position: absolute;
+  z-index: 1;
+  width: 125px;
+  height: 145px;
+  object-fit: contain;
+  left: calc(50% - 130px);
+  bottom: 5px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(40,20,60,.15));
+}
+
+.cauldron-picture {
+  position: relative;
+  z-index: 2;
+  width: 135px;
+  height: 130px;
+  object-fit: contain;
+  transition: transform .25s, filter .25s;
+  transform-origin: center bottom;
+}
+
+.slots {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 150px;
+}
+
+.slot {
+  width: 100%;
+  min-height: 39px;
+  border: 2px dashed #9475b0;
+  border-radius: 11px;
+  background: rgba(255,255,255,.9);
+  color: #8d78a2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.slot.filled {
+  background: #e1f4e7;
+  border: 2px solid #55a878;
+  color: #34774f;
+  font-weight: bold;
+}
+
+.cauldron-area.drag-over .cauldron-picture {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 15px #65db9c);
+}
+
+/* АНИМАЦИИ КОТЛА */
+
+.cauldron-area.bubbling .cauldron-picture {
+  animation: bubbling .55s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px #b68bea);
+}
+
+.cauldron-area.magic .cauldron-picture {
+  animation: magicCauldron .9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 25px #ffe77b);
+}
+
+.cauldron-area.magic::after {
+  content: "✦";
+  position: absolute;
+  z-index: 4;
+  left: 35%;
+  top: 0;
+  font-size: 30px;
+  color: #ffe77b;
+  text-shadow: 0 0 12px #fff;
+  animation: sparkle 1s infinite;
+  pointer-events: none;
+}
+
+@keyframes bubbling {
+  from { transform: rotate(-3deg) translateY(0); }
+  to { transform: rotate(3deg) translateY(-5px); }
+}
+
+@keyframes magicCauldron {
+  from { transform: scale(1) rotate(-3deg); }
+  to { transform: scale(1.12) rotate(3deg); }
+}
+
+@keyframes sparkle {
+  0%,100% { transform: scale(.5) rotate(0); opacity: .3; }
+  50% { transform: scale(1.5) rotate(90deg); opacity: 1; }
+}
+
+/* КАРТОЧКИ КАЧЕСТВ */
+
+.ingredients-zone {
+  width: min(100%, 620px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 3px;
+}
+
+.ingredient-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  background: rgba(255,255,255,.96);
+  border: 2px solid #c7acdf;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 5px;
+  text-align: center;
+  font-size: clamp(12px, 2.2vw, 16px);
+  line-height: 1.2;
+  font-weight: bold;
+  color: #58416f;
+  box-shadow: 0 3px 6px rgba(60,40,80,.12);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+}
+
+.ingredient-card.dragging {
+  opacity: .85;
+  z-index: 1000;
+  position: fixed;
+  pointer-events: none;
+  transform: scale(1.06);
+  box-shadow: 0 8px 20px rgba(40,20,60,.3);
+}
+
+.ingredient-card.correct {
+  background: #d8f1df;
+  border-color: #53a775;
+  color: #286a42;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ingredient-card.wrong {
+  background: #ffe0df;
+  border-color: #dc7777;
+  animation: shake .3s;
+}
+
+@keyframes shake {
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* ПРЕОБРАЖЕНИЕ ГЕРОЯ */
+/* Подсвечивается только изображение */
+
+.hero-picture.transformed {
+  animation: heroMagic 1.1s ease-in-out;
+  filter: drop-shadow(0 0 18px rgba(255,220,90,.95));
+}
+
+@keyframes heroMagic {
+  0% { transform: scale(1); filter: brightness(1); }
+  40% { transform: scale(1.12); filter: brightness(1.7) drop-shadow(0 0 18px #ffdf69); }
+  70% { transform: scale(1.05); filter: brightness(1.3) drop-shadow(0 0 18px #ffdf69); }
+  100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 18px #ffdf69); }
+}
+
+/* СООБЩЕНИЯ */
+
+.message {
+  min-height: 26px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 15px;
+  color: #704a9a;
+  padding: 3px;
+}
+
+/* ФИНАЛ */
+
+.final {
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.final-card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 480px);
+  background: rgba(255,255,255,.95);
+  border: 3px solid #e5c77b;
+  border-radius: 24px;
+  padding: 14px 18px;
+  box-shadow: 0 8px 30px rgba(65,40,90,.25);
+  animation: finalAppear .9s ease-out both;
+}
+
+@keyframes finalAppear {
+  from { opacity: 0; transform: scale(.75) translateY(30px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.final-wizard {
+  width: 105px;
+  height: 110px;
+  object-fit: contain;
+  margin: 3px auto;
+  animation: wizardCelebrate 2s ease-in-out infinite;
+}
+
+@keyframes wizardCelebrate {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+.final-text {
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 5px 0 8px;
+}
+
+.final-cauldron {
+  display: block;
+  width: 85px;
+  height: 75px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+  filter: drop-shadow(0 0 15px #f3d66f);
+  animation: finalGlow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes finalGlow {
+  from { transform: scale(1); filter: drop-shadow(0 0 5px #f3d66f); }
+  to { transform: scale(1.12); filter: drop-shadow(0 0 22px #ffe77b); }
+}
+
+/* АНИМИРОВАННЫЙ ФЕЙЕРВЕРК */
+
+.sparkles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sparkles span {
+  position: absolute;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffe77b;
+  opacity: 0;
+  box-shadow:
+    0 -34px 0 1px #ffe77b,
+    24px -24px 0 1px #fff,
+    34px 0 0 1px #f6d66d,
+    24px 24px 0 1px #fff,
+    0 34px 0 1px #ffe77b,
+    -24px 24px 0 1px #fff,
+    -34px 0 0 1px #f6d66d,
+    -24px -24px 0 1px #fff;
+  animation: fireworks 2s ease-out infinite;
+}
+
+.sparkles span:nth-child(1) {
+  left: 14%;
+  top: 22%;
+  animation-delay: 0s;
+}
+
+.sparkles span:nth-child(2) {
+  left: 84%;
+  top: 25%;
+  animation-delay: .65s;
+}
+
+.sparkles span:nth-child(3) {
+  left: 50%;
+  top: 82%;
+  animation-delay: 1.3s;
+}
+
+@keyframes fireworks {
+  0% {
+    transform: scale(.1) rotate(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.35) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.8) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+/* АДАПТАЦИЯ */
+
+@media (max-width: 480px) {
+  .screen { padding: 9px; }
+
+  .intro {
+    gap: 9px;
+    padding: 8px;
+  }
+
+  .intro-card {
+    padding: 11px;
+    border-radius: 20px;
+  }
+
+  .intro-legend { font-size: 14px; }
+
+  .rules {
+    font-size: 12px;
+    padding: 8px 11px;
+    line-height: 1.35;
+  }
+
+  .main-btn {
+    font-size: 17px;
+    padding: 12px 24px;
+  }
+
+  .game { gap: 7px; }
+
+  .hero-card {
+    min-height: 105px;
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .hero-picture {
+    width: 85px;
+    height: 95px;
+  }
+
+  .hero-description { font-size: 15px; }
+
+  .cauldron-area {
+    min-height: 130px;
+    gap: 8px;
+  }
+
+  .wizard-behind {
+    width: 100px;
+    height: 120px;
+    left: calc(50% - 105px);
+  }
+
+  .cauldron-picture {
+    width: 110px;
+    height: 110px;
+  }
+
+  .slots { width: 125px; }
+
+  .slot {
+    min-height: 37px;
+    font-size: 12px;
+    padding: 5px;
+  }
+
+  .ingredients-zone { gap: 7px; }
+
+  .ingredient-card {
+    min-height: 58px;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  .game-header { font-size: 13px; }
+
+  .progress-bar { width: 90px; }
+}
+
+@media (max-height: 700px) {
+  .intro { gap: 7px; }
+
+  .intro-card { padding: 9px 13px; }
+
+  .intro-wizard {
+    width: 75px;
+    height: 75px;
+    margin-bottom: 3px;
+  }
+
+  .intro-legend {
+    font-size: 13px;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .rules {
+    font-size: 12px;
+    line-height: 1.25;
+    padding: 7px 10px;
+  }
+
+  .game { gap: 4px; }
+
+  .hero-card {
+    min-height: 90px;
+    padding: 5px;
+  }
+
+  .hero-picture {
+    height: 78px;
+    width: 80px;
+  }
+
+  .cauldron-area { min-height: 105px; }
+
+  .cauldron-picture {
+    height: 90px;
+    width: 100px;
+  }
+
+  .wizard-behind {
+    height: 100px;
+    width: 90px;
+  }
+
+  .ingredient-card { min-height: 46px; }
+}
+
+@media (max-width: 360px) {
+  .ingredients-zone { gap: 5px; }
+  .ingredient-card { font-size: 11px; padding: 5px 2px; }
+  .slots { width: 112px; }
+  .cauldron-picture { width: 95px; }
+  .wizard-behind { left: calc(50% - 92px); }
+}
+
+/* УМЕНЬШЕНИЕ АНИМАЦИИ ПО НАСТРОЙКАМ УСТРОЙСТВА */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- СТАРТОВЫЙ ЭКРАН -->
+
+<section class="screen intro active" id="introScreen">
+  <div class="intro-card">
+    <h1>Зелье для героя</h1>
+
+    <img class="intro-wizard"
+         src="images/evil-wizard.png"
+         alt="Злой волшебник">
+
+    <p class="intro-legend">
+      Злой волшебник заколдовал сказочных героев!
+      Он забрал у них важные качества, и теперь
+      герои совсем не похожи на себя.
+      <br><br>
+      Помоги доброму волшебнику вернуть всё на свои места!
+      Для этого нужно сварить волшебное зелье.
+    </p>
+
+    <div class="rules">
+      <div class="rules-title">Как играть?</div>
+      <p>1. Прочитай, что случилось с героем.</p>
+      <p>2. Найди два качества, которые ему нужны.</p>
+      <p>3. Перетащи карточки с правильными словами в котёл.</p>
+      <p>4. Если ошибёшься, попробуй ещё раз!</p>
+      <p>5. Помоги всем 16 героям!</p>
+    </div>
+  </div>
+
+  <button class="main-btn" id="startBtn">Начать игру!</button>
+</section>
+
+
+<!-- ИГРОВОЙ ЭКРАН -->
+
+<section class="screen game" id="gameScreen">
+
+  <div class="game-header">
+    <div>Зелье для героя</div>
+    <div class="progress">
+      <span id="progressText">Герой 1 из 16</span>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-card" id="heroCard">
+    <img class="hero-picture" id="heroPicture" src="" alt="Герой">
+    <div class="hero-description" id="heroDescription"></div>
+  </div>
+
+  <div class="instruction">
+    Перетащи два нужных качества в котёл!
+  </div>
+
+  <div class="cauldron-area" id="cauldronArea">
+
+    <!-- Волшебник расположен позади котла -->
+    <img class="wizard-behind"
+         src="images/good-wizard.png"
+         alt="Добрый волшебник">
+
+    <img class="cauldron-picture"
+         src="images/cauldron.png"
+         alt="Волшебный котёл">
+
+    <div class="slots">
+      <div class="slot" id="slot0">?</div>
+      <div class="slot" id="slot1">?</div>
+    </div>
+
+  </div>
+
+  <div class="message" id="message">
+    Котёл ждёт волшебных ингредиентов!
+  </div>
+
+  <div class="ingredients-zone" id="ingredientsZone"></div>
+
+</section>
+
+
+<!-- ФИНАЛЬНЫЙ ЭКРАН -->
+
+<section class="screen final" id="finalScreen">
+
+  <div class="sparkles" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="final-card">
+
+    <h1>Ура! Все расколдованы!</h1>
+
+    <img class="final-wizard"
+         src="images/good-wizard.png"
+         alt="Добрый волшебник">
+
+    <div class="final-text">
+      Ты помог всем 16 сказочным героям!
+      <br><br>
+      Благодаря тебе они снова обрели
+      свои качества и стали самими собой.
+      <br>
+      Настоящее волшебство — это доброта,
+      смелость и умение помогать!
+    </div>
+
+    <img class="final-cauldron"
+         src="images/cauldron.png"
+         alt="Волшебный котёл">
+
+    <button class="main-btn" id="restartBtn">
+      Играть ещё раз
+    </button>
+
+  </div>
+</section>
+
+
+<script>
+
+// ===================================
+// ДАННЫЕ ГЕРОЕВ
+// ===================================
+
+const HEROES = [
+
+{
+  name: "Буратино",
+  file: "buratino.png",
+  problem: "стал слишком серьёзным",
+  pronoun: "Ему",
+  correct: ["Веселье", "Сообразительность"],
+  wrong: ["Терпение", "Строгость", "Ответственность",
+         "Кротость", "Аккуратность", "Скромность"]
+},
+
+{
+  name: "Золушка",
+  file: "zolushka.png",
+  problem: "стала злой",
+  pronoun: "Ей",
+  correct: ["Доброта", "Трудолюбие"],
+  wrong: ["Коварство", "Гордость", "Беспечность",
+         "Озорство", "Сила", "Ловкость"]
+},
+
+{
+  name: "Гарри Поттер",
+  file: "harry-potter.png",
+  problem: "стал трусливым",
+  pronoun: "Ему",
+  correct: ["Смелость", "Дружба"],
+  wrong: ["Скромность", "Кротость", "Беспечность",
+         "Лень", "Аккуратность", "Строгость"]
+},
+
+{
+  name: "Карлсон",
+  file: "karlson.png",
+  problem: "стал грустным",
+  pronoun: "Ему",
+  correct: ["Веселье", "Фантазия"],
+  wrong: ["Терпение", "Строгость", "Ответственность",
+         "Кротость", "Скромность", "Честность"]
+},
+
+{
+  name: "Питер Пэн",
+  file: "peter-pan.png",
+  problem: "стал угрюмым",
+  pronoun: "Ему",
+  correct: ["Озорство", "Отвага"],
+  wrong: ["Терпение", "Строгость", "Аккуратность",
+         "Скромность", "Ответственность", "Кротость"]
+},
+
+{
+  name: "Мэри Поппинс",
+  file: "mary-poppins.png",
+  problem: "стала неряхой",
+  pronoun: "Ей",
+  correct: ["Строгость", "Аккуратность"],
+  wrong: ["Беспечность", "Озорство", "Ловкость",
+         "Веселье", "Мечтательность", "Доверчивость"]
+},
+
+{
+  name: "Пеппи Длинныйчулок",
+  file: "peppi.png",
+  problem: "стала грустной",
+  pronoun: "Ей",
+  correct: ["Жизнерадостность", "Независимость"],
+  wrong: ["Кротость", "Терпение", "Строгость",
+         "Скромность", "Ответственность", "Нежность"]
+},
+
+{
+  name: "Маленький принц",
+  file: "little-prince.png",
+  problem: "стал чёрствым",
+  pronoun: "Ему",
+  correct: ["Забота", "Мудрость"],
+  wrong: ["Коварство", "Гордость", "Беспечность",
+         "Озорство", "Ловкость", "Сила"]
+},
+
+{
+  name: "Емеля",
+  file: "emelya.png",
+  problem: "стал глупым",
+  pronoun: "Ему",
+  correct: ["Смекалка", "Доброта"],
+  wrong: ["Строгость", "Коварство", "Гордость",
+         "Беспечность", "Аккуратность", "Терпение"]
+},
+
+{
+  name: "Незнайка",
+  file: "neznaika.png",
+  problem: "стал глупым",
+  pronoun: "Ему",
+  correct: ["Любознательность", "Сообразительность"],
+  wrong: ["Строгость", "Кротость", "Беспечность",
+         "Скромность", "Ответственность", "Терпение"]
+},
+
+{
+  name: "Баба-Яга",
+  file: "baba-yaga.png",
+  problem: "стала доброй",
+  pronoun: "Ей",
+  correct: ["Строгость", "Коварство"],
+  wrong: ["Нежность", "Щедрость", "Доверчивость",
+         "Сострадание", "Мечтательность", "Оптимизм"]
+},
+
+{
+  name: "Дюймовочка",
+  file: "thumbelina.png",
+  problem: "стала непокорной",
+  pronoun: "Ей",
+  correct: ["Сострадание", "Кротость"],
+  wrong: ["Сила", "Гордость", "Коварство",
+         "Озорство", "Строгость", "Ловкость"]
+},
+
+{
+  name: "Винни-Пух",
+  file: "winnie-pooh.png",
+  problem: "стал подозрительным",
+  pronoun: "Ему",
+  correct: ["Скромность", "Доверчивость"],
+  wrong: ["Коварство", "Гордость", "Строгость",
+         "Ответственность", "Сила", "Ловкость"]
+},
+
+{
+  name: "Алиса",
+  file: "alice.png",
+  problem: "стала грубиянкой",
+  pronoun: "Ей",
+  correct: ["Вежливость", "Любознательность"],
+  wrong: ["Коварство", "Гордость", "Строгость",
+         "Беспечность", "Сила", "Озорство"]
+},
+
+{
+  name: "Чиполлино",
+  file: "cipollino.png",
+  problem: "стал лентяем",
+  pronoun: "Ему",
+  correct: ["Трудолюбие", "Смелость"],
+  wrong: ["Беспечность", "Кротость", "Скромность",
+         "Терпение", "Мечтательность", "Аккуратность"]
+},
+
+{
+  name: "Маугли",
+  file: "mowgli.png",
+  problem: "стал трусливым",
+  pronoun: "Ему",
+  correct: ["Смелость", "Гордость"],
+  wrong: ["Кротость", "Скромность", "Терпение",
+         "Доверчивость", "Аккуратность", "Строгость"]
+}
+
+];
+
+
+// ===================================
+// ПЕРЕМЕННЫЕ
+// ===================================
+
+let currentHeroIndex = 0;
+let correctCollected = 0;
+let audioCtx = null;
+let transitionTimer = null;
+let gameLocked = false;
+
+const introScreen = document.getElementById("introScreen");
+const gameScreen = document.getElementById("gameScreen");
+const finalScreen = document.getElementById("finalScreen");
+
+const heroPicture = document.getElementById("heroPicture");
+const heroCard = document.getElementById("heroCard");
+const heroDescription = document.getElementById("heroDescription");
+const ingredientsZone = document.getElementById("ingredientsZone");
+const cauldronArea = document.getElementById("cauldronArea");
+const message = document.getElementById("message");
+
+
+// ===================================
+// ЗВУКИ
+// ===================================
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+}
+
+function tone(freq, duration, type = "sine") {
+  if (!audioCtx) return;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = type;
+  osc.frequency.value = freq;
+
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audioCtx.currentTime + duration
+  );
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function soundCorrect() {
+  tone(880, 0.15);
+  setTimeout(() => tone(1100, 0.15), 100);
+  setTimeout(() => tone(1320, 0.2), 200);
+}
+
+function soundWrong() {
+  tone(180, 0.25, "triangle");
+}
+
+function soundWin() {
+  [523,659,784,1046,1318].forEach((f,i) => {
+    setTimeout(() => tone(f,0.35), i*180);
+  });
+}
+
+function soundMagic() {
+  [440,660,880,1100,1320].forEach((f,i) => {
+    setTimeout(() => tone(f,0.25), i*100);
+  });
+}
+
+
+// ===================================
+// ПЕРЕМЕШИВАНИЕ
+// ===================================
+
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+
+// ===================================
+// ЗАГРУЗКА ГЕРОЯ
+// ===================================
+
+function loadHero() {
+
+  correctCollected = 0;
+  gameLocked = false;
+
+  const hero = HEROES[currentHeroIndex];
+
+  heroPicture.src = "images/" + hero.file;
+  heroPicture.alt = hero.name;
+
+  heroDescription.innerHTML =
+    `<strong>${hero.name}</strong> ${hero.problem}.<br>` +
+    `${hero.pronoun} нужны ___ и ___.`;
+
+  document.getElementById("progressText").textContent =
+    `Герой ${currentHeroIndex + 1} из ${HEROES.length}`;
+
+  document.getElementById("progressFill").style.width =
+    `${((currentHeroIndex + 1) / HEROES.length) * 100}%`;
+
+  document.getElementById("slot0").textContent = "?";
+  document.getElementById("slot1").textContent = "?";
+
+  document.getElementById("slot0").classList.remove("filled");
+  document.getElementById("slot1").classList.remove("filled");
+
+  message.textContent = "Котёл ждёт волшебных ингредиентов!";
+
+  cauldronArea.classList.remove(
+    "drag-over", "bubbling", "magic"
+  );
+
+  heroPicture.classList.remove("transformed");
+
+  const words = shuffle([
+    ...hero.correct,
+    ...hero.wrong
+  ]);
+
+  ingredientsZone.innerHTML = "";
+
+  words.forEach(word => {
+    const card = document.createElement("div");
+
+    card.className = "ingredient-card";
+    card.textContent = word;
+    card.dataset.word = word;
+
+    setupDrag(card);
+
+    ingredientsZone.appendChild(card);
+  });
+}
+
+
+// ===================================
+// ПЕРЕТАСКИВАНИЕ
+// Работает мышкой и пальцем
+// ===================================
+
+function setupDrag(card) {
+
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let originalLeft = 0;
+  let originalTop = 0;
+  let originalWidth = 0;
+
+  card.addEventListener("pointerdown", e => {
+
+    if (card.classList.contains("correct") || gameLocked) return;
+
+    e.preventDefault();
+    initAudio();
+
+    dragging = true;
+
+    const rect = card.getBoundingClientRect();
+
+    startX = e.clientX;
+    startY = e.clientY;
+
+    originalLeft = rect.left;
+    originalTop = rect.top;
+    originalWidth = rect.width;
+
+    card.classList.add("dragging");
+
+    card.style.left = originalLeft + "px";
+    card.style.top = originalTop + "px";
+    card.style.width = originalWidth + "px";
+
+    card.setPointerCapture(e.pointerId);
+  });
+
+  card.addEventListener("pointermove", e => {
+
+    if (!dragging) return;
+
+    e.preventDefault();
+
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    card.style.left = originalLeft + dx + "px";
+    card.style.top = originalTop + dy + "px";
+
+    const rect = cauldronArea.getBoundingClientRect();
+
+    const over =
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom;
+
+    cauldronArea.classList.toggle("drag-over", over);
+  });
+
+  card.addEventListener("pointerup", e => {
+
+    if (!dragging) return;
+
+    dragging = false;
+
+    const rect = cauldronArea.getBoundingClientRect();
+
+    const over =
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom;
+
+    card.classList.remove("dragging");
+
+    card.style.left = "";
+    card.style.top = "";
+    card.style.width = "";
+
+    cauldronArea.classList.remove("drag-over");
+
+    if (over) {
+      handleDrop(card);
+    }
+  });
+
+  card.addEventListener("pointercancel", () => {
+
+    dragging = false;
+
+    card.classList.remove("dragging");
+
+    card.style.left = "";
+    card.style.top = "";
+    card.style.width = "";
+
+    cauldronArea.classList.remove("drag-over");
+  });
+}
+
+
+// ===================================
+// ПРОВЕРКА ОТВЕТА
+// ===================================
+
+function handleDrop(card) {
+
+  if (card.classList.contains("correct") || gameLocked) return;
+
+  const hero = HEROES[currentHeroIndex];
+  const word = card.dataset.word;
+
+  if (hero.correct.includes(word)) {
+
+    card.classList.add("correct");
+
+    const slot = document.getElementById(
+      "slot" + correctCollected
+    );
+
+    slot.textContent = word;
+    slot.classList.add("filled");
+
+    correctCollected++;
+
+    cauldronArea.classList.add("bubbling");
+
+    if (correctCollected === 1) {
+
+      soundCorrect();
+
+      message.textContent = "Отлично! Котёл начинает пузыриться! Найди ещё одно качество!";
+    }
+
+    if (correctCollected === 2) {
+
+      gameLocked = true;
+
+      cauldronArea.classList.remove("bubbling");
+      cauldronArea.classList.add("magic");
+
+      heroPicture.classList.add("transformed");
+
+      message.textContent = "Волшебство свершилось! Герой расколдован!";
+
+      soundMagic();
+
+      transitionTimer = setTimeout(() => {
+        nextHero();
+      }, 2600);
+    }
+
+  } else {
+
+    card.classList.add("wrong");
+
+    soundWrong();
+
+    message.textContent = "Это не то качество. Попробуй ещё раз!";
+
+    setTimeout(() => {
+      card.classList.remove("wrong");
+
+      if (!gameLocked) {
+        message.textContent = "Котёл ждёт волшебных ингредиентов!";
+      }
+    }, 700);
+  }
+}
+
+
+// ===================================
+// ПЕРЕХОД К СЛЕДУЮЩЕМУ ГЕРОЮ
+// ===================================
+
+function nextHero() {
+
+  clearTimeout(transitionTimer);
+
+  currentHeroIndex++;
+
+  if (currentHeroIndex >= HEROES.length) {
+    showFinal();
+  } else {
+    loadHero();
+  }
+}
+
+
+// ===================================
+// ЭКРАНЫ
+// ===================================
+
+function showScreen(screen) {
+
+  [introScreen, gameScreen, finalScreen].forEach(s => {
+    s.classList.remove("active");
+  });
+
+  screen.classList.add("active");
+}
+
+function startGame() {
+
+  clearTimeout(transitionTimer);
+
+  initAudio();
+
+  currentHeroIndex = 0;
+  correctCollected = 0;
+  gameLocked = false;
+
+  showScreen(gameScreen);
+
+  loadHero();
+}
+
+function showFinal() {
+
+  gameLocked = true;
+
+  soundWin();
+
+  showScreen(finalScreen);
+}
+
+
+// ===================================
+// КНОПКИ
+// ===================================
+
+document.getElementById("startBtn").addEventListener(
+  "click",
+  startGame
+);
+
+document.getElementById("restartBtn").addEventListener(
+  "click",
+  startGame
+);
+
+</script>
+
+</body>
+</html>
